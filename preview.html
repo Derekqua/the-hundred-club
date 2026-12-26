@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Hundred Club</title>
+<style>
+:root{--green:#003c27;--cream:#fffaf1;--orange:#ff570a;--muted:#69776b}
+*{box-sizing:border-box}
+body{margin:0;background:#f3efe7;color:var(--green);font-family:Arial,Helvetica,sans-serif}
+button,input{font:inherit}
+button{cursor:pointer;touch-action:manipulation}
+button:focus-visible,input:focus-visible{outline:3px solid #ed8d3a;outline-offset:3px}
+.app{max-width:500px;margin:auto;padding:25px 22px 35px;background:var(--cream);min-height:100vh}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{font-size:13px;font-weight:900;letter-spacing:2px;display:flex;align-items:center;gap:9px}
+.brand svg{width:30px;height:30px;color:var(--orange);flex-shrink:0}
+.settings{border:1px solid #d7dfd4;background:none;border-radius:50%;width:40px;height:40px;color:var(--green);font-size:22px;flex-shrink:0}
+h1{font-family:Impact,'Arial Narrow',Arial,sans-serif;font-style:italic;font-size:clamp(34px,9vw,47px);line-height:1.03;letter-spacing:-1.3px;text-align:center;margin:27px -8px 16px}
+h1 span{display:block}
+.challenge{text-align:center;margin-bottom:23px}
+.challenge span{display:inline-block;border:2px solid var(--orange);border-radius:30px;padding:7px 21px;font-size:11px;letter-spacing:2.5px;font-weight:900}
+.ticket{background:var(--green);color:var(--cream);border-radius:24px;padding:23px 23px 18px;position:relative;overflow:hidden}
+.ticket:before,.ticket:after{content:"";position:absolute;width:20px;height:24px;background:var(--cream);border-radius:50%;top:43%}
+.ticket:before{left:-11px}.ticket:after{right:-11px}
+.eyebrow{font-size:11px;font-weight:800;letter-spacing:2px}
+.distance{display:flex;align-items:baseline;gap:10px;margin:5px 0 12px;white-space:nowrap}
+.distance strong{font-size:clamp(50px,16vw,80px);font-weight:900;letter-spacing:-3px;font-style:italic;line-height:1.1}
+.distance span{font-size:23px;font-style:italic}
+.bar{height:13px;border:2px solid var(--cream);border-radius:20px;overflow:hidden}
+.bar div{height:100%;background:var(--orange);border-radius:20px;transition:width .4s}
+.remaining{font-size:14px;margin:9px 0 18px}
+.stamps{border-top:1px solid #92ab99;padding-top:19px;display:grid;grid-template-columns:repeat(5,1fr);gap:15px 9px}
+.stamp{text-align:center}
+.circle{width:100%;aspect-ratio:1;border:1.5px solid #9db5a6;border-radius:50%;display:grid;place-items:center}
+.circle.done{background:var(--cream);border-color:var(--cream);color:var(--green)}
+.circle svg{width:57%;height:57%;stroke-width:4.5}
+.circle.current{border:3px solid var(--orange)}
+.stamp small{display:block;font-size:11px;font-weight:800;margin-top:6px;white-space:nowrap}
+.summary{text-align:center;font-size:12px;font-weight:700;margin:20px 0 0}
+.reward{display:flex;align-items:center;gap:15px;border-radius:20px;padding:19px;background:#ffecd1;margin:15px 0}
+.gift{color:var(--orange);width:40px;height:40px;flex-shrink:0}
+.reward-copy{flex:1;border-left:1px solid #d6b690;padding-left:16px}
+.reward .eyebrow{font-size:9px;letter-spacing:1.3px}
+.money{font-size:39px;font-weight:900;line-height:1.1;margin:3px 0}
+.reward p{font-size:12px;margin:0}
+.primary{width:100%;border:0;border-radius:15px;background:var(--orange);color:white;padding:16px;font-size:20px;font-weight:800}
+.primary:hover{background:#e84b00}
+.primary:disabled{cursor:default;opacity:.65}
+.section-head{display:flex;align-items:center;justify-content:space-between;margin-top:25px}
+h2{font-size:21px;margin:0;font-weight:900;font-style:italic}
+.link{background:none;border:0;color:var(--orange);font-size:12px;font-weight:700;padding:10px 0}
+.run{display:flex;align-items:center;gap:8px;border-bottom:1px solid #dedccf;padding:11px 0}
+.run-text{flex:1;min-width:0}
+.run-text b{font-size:13px;display:block;overflow-wrap:anywhere}
+.run-text small{font-size:11px;color:var(--muted);display:block;margin-top:4px}
+.run strong{font-size:15px;white-space:nowrap}
+.delete{display:grid;place-items:center;flex-shrink:0;width:44px;height:44px;border:1px solid #e4d5c8;background:#fff3e9;border-radius:12px;color:#ad4427}
+.delete:hover{background:#ffe1cc}
+.delete svg{width:18px;height:18px;pointer-events:none}
+.empty{font-size:13px;color:var(--muted);padding:20px 0;border-bottom:1px solid #dedccf;line-height:1.6}
+footer{text-align:center;margin-top:23px}
+footer b{font-size:11px;letter-spacing:1px}
+footer p{font-size:11px;color:var(--muted);margin:6px 0}
+.demo{font-size:11px;border:0;background:none;color:var(--muted);text-decoration:underline;padding:12px}
+.overlay{position:fixed;inset:0;background:#00261999;backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:16px;z-index:10}
+.modal{width:100%;max-width:400px;max-height:90vh;overflow:auto;border-radius:22px;background:var(--cream);padding:25px}
+.modal h2{margin-bottom:19px}
+label{display:block;font-size:12px;font-weight:700;margin:16px 0 7px}
+input{width:100%;border:1px solid #c6cec2;background:white;color:var(--green);padding:13px;border-radius:10px}
+.actions{display:flex;gap:10px;margin-top:24px}
+.actions button{flex:1;font-size:15px;padding:13px;border-radius:10px}
+.secondary{border:1px solid #c6cec2;background:transparent;color:var(--green)}
+.note{font-size:12px;line-height:1.6;color:var(--muted)}
+.notice{font-size:12px;line-height:1.5;background:#ffecd1;padding:10px;border-radius:9px;margin:12px 0}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--green);color:white;padding:10px 12px 10px 18px;border-radius:14px;width:max-content;max-width:calc(100vw - 28px);font-size:13px;z-index:20;box-shadow:0 4px 20px #0003;display:flex;align-items:center;gap:15px}
+.toast span{flex:1}
+.toast button{border:0;background:var(--cream);color:var(--green);font-size:13px;font-weight:800;padding:10px 14px;border-radius:8px}
+.toast .dismiss{background:transparent;color:white;padding:10px 6px;font-size:18px}
+[hidden]{display:none!important}
+@media(min-width:560px){.app{margin:25px auto;border-radius:30px;min-height:0;padding:28px 28px 30px;box-shadow:0 12px 55px #173b2210}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main class="app">
+<header>
+<div class="brand">
+<svg viewBox="0 0 32 32" fill="none" aria-hidden="true">
+<path d="M5 20h6l4-9 5 6 7 3v6H5z" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/>
+<path d="M3 12h6M1 17h6M6 26h21M17 16l4-2" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+</svg>
+THE HUNDRED CLUB
+</div>
+<button class="settings" id="settingsButton" aria-label="Challenge settings">⚙</button>
+</header>
+
+<h1>A LITTLE FURTHER.<span>A LITTLE RICHER.</span></h1>
+<div class="challenge"><span>100 KM CHALLENGE</span></div>
+<div class="notice" id="storageNotice" hidden>Browser saving is unavailable. Your changes will last while this page stays open.</div>
+
+<section class="ticket" aria-label="Mileage progress">
+<div class="eyebrow">DISTANCE COMPLETED</div>
+<div class="distance"><strong id="total">0.0</strong><span>/ 100 km</span></div>
+<div class="bar" id="progress" role="progressbar" aria-label="Kilometres completed" aria-valuemin="0" aria-valuemax="100"><div id="fill"></div></div>
+<p class="remaining" id="remaining"></p>
+<div class="stamps" id="stamps"></div>
+<p class="summary" id="summary"></p>
+</section>
+
+<section class="reward" aria-label="Finish reward">
+<svg class="gift" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+<path d="M4 15h24v13H4zM2 10h28v5H2zM16 10v18"/>
+<path d="M16 10C3 10 7-3 13 4l3 6zm0 0c13 0 9-13 3-6l-3 6z"/>
+</svg>
+<div class="reward-copy">
+<div class="eyebrow">YOUR FINISH-LINE TREAT</div>
+<div class="money">$100</div>
+<p id="rewardText"></p>
+</div>
+</section>
+
+<button class="primary" id="addButton">＋ Log a run</button>
+<div class="section-head"><h2>Recent runs</h2><button class="link" id="viewAll" hidden>View all</button></div>
+<div id="runs"></div>
+<footer>
+<b id="dates"></b>
+<p id="deadline"></p>
+<button class="demo" id="demoButton">Preview with 30 km example</button>
+</footer>
+</main>
+
+<div class="overlay" id="runOverlay" hidden>
+<section class="modal" role="dialog" aria-modal="true" aria-labelledby="runHeading">
+<form id="runForm">
+<h2 id="runHeading">Every run counts.</h2>
+<label for="km">Distance (km)</label>
+<input id="km" type="number" min="0.01" max="1000" step="0.01" placeholder="e.g. 4.35" required>
+<label for="runDate">Date</label>
+<input id="runDate" type="date" required>
+<label for="runName">Run name (optional)</label>
+<input id="runName" maxlength="60" placeholder="Evening run">
+<div class="actions">
+<button class="secondary" type="button" id="cancelRun">Cancel</button>
+<button class="primary" type="submit">Save run</button>
+</div>
+</form>
+</section>
+</div>
+
+<div class="overlay" id="settingsOverlay" hidden>
+<section class="modal" role="dialog" aria-modal="true" aria-labelledby="settingsHeading">
+<form id="settingsForm">
+<h2 id="settingsHeading">Your challenge</h2>
+<p class="note">Run 100 km in three calendar months to unlock $100. Every distance counts, including decimals.</p>
+<label for="startDate">Start date</label>
+<input id="startDate" type="date" required>
+<p class="note">Changing the dates keeps your runs. Only runs within the challenge dates count.</p>
+<div class="actions">
+<button class="secondary" type="button" id="cancelSettings">Cancel</button>
+<button class="primary" type="submit">Save</button>
+</div>
+</form>
+</section>
+</div>
+
+<div class="toast" id="toast" hidden>
+<span id="toastText" role="status" aria-live="polite"></span>
+<button id="undoButton" hidden>Undo</button>
+<button class="dismiss" id="dismissToast" aria-label="Dismiss message">×</button>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const storageKey = 'dereks-run-club-v1';
+const tick = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>';
+const cross = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>';
+
+function localDate(d) {
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+}
+function today() { return localDate(new Date()); }
+function validDate(s) {
+  if (typeof s !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(s)) return false;
+  const d = new Date(s + 'T12:00:00');
+  return !isNaN(d) && localDate(d) === s;
+}
+function endDate(s) {
+  const d = new Date(s + 'T12:00:00');
+  const day = d.getDate();
+  d.setDate(1);
+  d.setMonth(d.getMonth() + 3);
+  d.setDate(Math.min(day, new Date(d.getFullYear(), d.getMonth()+1, 0).getDate()));
+  return localDate(d);
+}
+function fmt(s, year = false) {
+  return new Date(s+'T12:00:00').toLocaleDateString('en-GB', {
+    day:'numeric', month:'short', ...(year ? {year:'numeric'} : {})
+  });
+}
+function km(cents) {
+  return (cents / 100).toFixed(2).replace(/0$/, '').replace(/\.0$/, '');
+}
+
+let state = {start: today(), runs: []};
+let expanded = false;
+let demo = false;
+let personal;
+let toastTimer;
+let lastFocus;
+const deleted = [];
+
+try {
+  const saved = JSON.parse(localStorage.getItem(storageKey));
+  if (saved && validDate(saved.start) && Array.isArray(saved.runs)) {
+    state = {
+      start: saved.start,
+      runs: saved.runs.filter(r =>
+        r && typeof r.id === 'string' &&
+        Number.isInteger(r.cents) && r.cents > 0 && r.cents <= 100000 &&
+        validDate(r.date) && typeof r.name === 'string'
+      )
+    };
+  }
+} catch {}
+
+function save() {
+  if (demo) return;
+  try {
+    localStorage.setItem(storageKey, JSON.stringify(state));
+    $('storageNotice').hidden = true;
+  } catch {
+    $('storageNotice').hidden = false;
+  }
+}
+
+function notify(message) {
+  clearTimeout(toastTimer);
+  $('toastText').textContent = message;
+  $('undoButton').hidden = deleted.length === 0;
+  $('toast').hidden = false;
+  // Keep Undo visible until dismissed or used.
+  if (!deleted.length) {
+    toastTimer = setTimeout(() => $('toast').hidden = true, 4000);
+  }
+}
+
+function totalCents() {
+  const end = endDate(state.start);
+  return state.runs
+    .filter(r => r.date >= state.start && r.date <= end)
+    .reduce((sum, r) => sum + r.cents, 0);
+}
+
+function render() {
+  const cents = totalCents();
+  const count = Math.min(10, Math.floor(cents / 1000));
+  const complete = cents >= 10000;
+  const end = endDate(state.start);
+  const expired = today() > end;
+
+  $('total').textContent = cents % 100 === 0 ? (cents/100).toFixed(1) : km(cents);
+  $('fill').style.width = Math.min(100, cents/100) + '%';
+  $('progress').setAttribute('aria-valuenow', Math.min(100, cents/100));
+  $('remaining').textContent = complete
+    ? 'You did it. Time to treat yourself!'
+    : `${km(10000-cents)} km until payday`;
+
+  $('stamps').replaceChildren();
+  for (let i = 1; i <= 10; i++) {
+    const done = i <= count;
+    const current = !done && i === count+1 && cents%1000 > 0;
+    const stamp = document.createElement('div');
+    stamp.className = 'stamp';
+    stamp.setAttribute('aria-label', `${i*10} km: ${done ? 'completed' : 'not completed'}`);
+    stamp.innerHTML = `<div class="circle ${done?'done':''} ${current?'current':''}">${done?tick:''}</div><small>${i*10} km</small>`;
+    $('stamps').append(stamp);
+  }
+
+  $('summary').textContent = `${count?'✓ ':''}${count*10} km in milestones · ${count} of 10 stamps`;
+  $('rewardText').textContent = complete
+    ? '✓ $100 unlocked — you earned it!'
+    : expired ? 'Challenge ended · reward locked' : 'Unlocks at 100 km';
+
+  $('dates').textContent = `${fmt(state.start,true)} — ${fmt(end,true)}`;
+  $('deadline').textContent = demo
+    ? 'Example mode · try deleting a run and pressing Undo'
+    : complete ? '100 km completed. Well done!'
+    : expired ? 'Three-month challenge ended'
+    : today() < state.start ? 'Your challenge starts soon'
+    : '3 months to make it happen';
+
+  $('demoButton').textContent = demo
+    ? 'Exit example · return to my runs'
+    : 'Preview with 30 km example';
+  $('addButton').disabled = demo;
+  $('addButton').textContent = demo ? 'Viewing example data' : '＋ Log a run';
+
+  const sorted = [...state.runs].sort((a,b) => b.date.localeCompare(a.date));
+  $('runs').replaceChildren();
+  $('viewAll').hidden = sorted.length <= 3;
+  $('viewAll').textContent = expanded ? 'Show less' : `View all (${sorted.length})`;
+
+  if (!sorted.length) {
+    const p = document.createElement('p');
+    p.className = 'empty';
+    p.textContent = 'Your first kilometre starts here. Log a run to earn your first stamp.';
+    $('runs').append(p);
+  }
+
+  for (const run of (expanded ? sorted : sorted.slice(0,3))) {
+    const row = document.createElement('div');
+    row.className = 'run';
+
+    const text = document.createElement('div');
+    text.className = 'run-text';
+
+    const name = document.createElement('b');
+    name.textContent = run.name || 'Run';
+
+    const date = document.createElement('small');
+    date.textContent = fmt(run.date,true) +
+      (run.date < state.start || run.date > end ? ' · Outside challenge' : '');
+
+    text.append(name,date);
+
+    const distance = document.createElement('strong');
+    distance.textContent = `+${km(run.cents)} km`;
+
+    const remove = document.createElement('button');
+    remove.type = 'button';
+    remove.className = 'delete';
+    remove.innerHTML = cross;
+    remove.title = 'Delete run';
+    remove.setAttribute('aria-label', `Delete ${run.name || 'run'}, ${km(run.cents)} km`);
+    remove.onclick = () => {
+      const index = state.runs.indexOf(run);
+      if (index < 0) return;
+      deleted.push({run,index});
+      state.runs.splice(index,1);
+      save();
+      render();
+      notify(`${km(run.cents)} km run deleted.`);
+      // Keep keyboard focus near the deleted row.
+      const next = $('runs').querySelector('.delete') || $('addButton');
+      next.focus({preventScroll:true});
+    };
+
+    row.append(text,distance,remove);
+    $('runs').append(row);
+  }
+}
+
+$('undoButton').onclick = () => {
+  const entry = deleted.pop();
+  if (!entry) return;
+  state.runs.splice(Math.min(entry.index,state.runs.length),0,entry.run);
+  save();
+  render();
+  notify(deleted.length ? 'Run restored. Undo another deletion?' : 'Run restored.');
+};
+
+$('dismissToast').onclick = () => {
+  clearTimeout(toastTimer);
+  deleted.length = 0;
+  $('toast').hidden = true;
+};
+
+function openModal(id, focusId) {
+  lastFocus = document.activeElement;
+  $(id).hidden = false;
+  $(focusId).focus();
+}
+function closeModal(id) {
+  $(id).hidden = true;
+  lastFocus?.focus();
+}
+
+$('addButton').onclick = () => {
+  $('runForm').reset();
+  $('runDate').value = today();
+  $('runDate').max = today();
+  openModal('runOverlay','km');
+};
+$('cancelRun').onclick = () => closeModal('runOverlay');
+
+$('runForm').onsubmit = event => {
+  event.preventDefault();
+  const distance = Number($('km').value);
+  const date = $('runDate').value;
+
+  if (!Number.isFinite(distance) || distance < .01 || distance > 1000 ||
+      !validDate(date) || date > today()) {
+    notify('Enter a valid distance and a date up to today.');
+    return;
+  }
+
+  const before = totalCents();
+  state.runs.push({
+    id: globalThis.crypto?.randomUUID?.() || `${Date.now()}-${Math.random()}`,
+    cents: Math.round(distance*100),
+    date,
+    name: $('runName').value.trim()
+  });
+  save();
+  render();
+  closeModal('runOverlay');
+
+  const after = totalCents();
+  notify(before < 10000 && after >= 10000
+    ? '100 km complete! Your $100 reward is unlocked.'
+    : Math.min(10,Math.floor(after/1000)) > Math.min(10,Math.floor(before/1000))
+      ? 'Another milestone completed. Stamp earned!'
+      : 'Run saved. Every kilometre counts.');
+};
+
+$('settingsButton').onclick = () => {
+  if (demo) {
+    notify('Exit the example to change your challenge.');
+    return;
+  }
+  $('startDate').value = state.start;
+  openModal('settingsOverlay','startDate');
+};
+$('cancelSettings').onclick = () => closeModal('settingsOverlay');
+$('settingsForm').onsubmit = event => {
+  event.preventDefault();
+  if (!validDate($('startDate').value)) return;
+  state.start = $('startDate').value;
+  save();
+  render();
+  closeModal('settingsOverlay');
+  notify('Challenge dates updated.');
+};
+
+$('viewAll').onclick = () => {
+  expanded = !expanded;
+  render();
+};
+
+$('demoButton').onclick = () => {
+  if (demo) {
+    state = personal;
+    demo = false;
+  } else {
+    personal = state;
+    demo = true;
+    const date = today();
+    state = {start:date,runs:[
+      {id:'demo1',date,name:'Evening run',cents:480},
+      {id:'demo2',date,name:'Easy run',cents:360},
+      {id:'demo3',date,name:'Earlier kilometres',cents:2160}
+    ]};
+  }
+  expanded = false;
+  deleted.length = 0;
+  clearTimeout(toastTimer);
+  $('toast').hidden = true;
+  render();
+};
+
+document.addEventListener('keydown', event => {
+  const overlay = [...document.querySelectorAll('.overlay')].find(el => !el.hidden);
+  if (!overlay) return;
+  if (event.key === 'Escape') {
+    event.preventDefault();
+    closeModal(overlay.id);
+  }
+  if (event.key === 'Tab') {
+    const elements = [...overlay.querySelectorAll('input,button')].filter(el => !el.disabled);
+    const first = elements[0], last = elements[elements.length-1];
+    if (event.shiftKey && document.activeElement === first) {
+      event.preventDefault(); last.focus();
+    } else if (!event.shiftKey && document.activeElement === last) {
+      event.preventDefault(); first.focus();
+    }
+  }
+});
+
+render();
+save();
+</script>
+</body>
+</html>
